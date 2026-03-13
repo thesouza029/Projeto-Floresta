@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Ranking de Reflorestamento</h2>
+  <ol class="ranking-list">
+    {% for u in ranking %}
+      <li><strong>{{ u.username }}</strong> — {{ u.points }} pontos</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

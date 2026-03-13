@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="form-header">
+    <h1>Registrar Plantio</h1>
+  </div>
+
+  <section class="card-form">
+    <form id="postForm" action="{{ url_for('app.add_post') }}" method="POST" enctype="multipart/form-data">
+      <div class="form-grid">
+
+        <!-- DATA -->
+        <div>
+          <label for="date">Data</label>
+          <input id="date" type="date" name="date" required>
+        </div>
+
+        <!-- HORA -->
+        <div>
+          <label for="hour">Hora</label>
+          <input id="hour" type="time" name="hour" required>
+        </div>
+
+        <!-- ENDEREÇO COM AUTOCOMPLETE -->
+        <div class="full" style="position:relative">
+          <label for="location">Local (endereço)</label>
+          <input id="location" name="location" placeholder="Ex: Rua X, Bairro Y, Araraquara" autocomplete="off" required>
+
+          <!-- LISTA DE SUGESTÕES -->
+          <div id="autocomplete" class="autocomplete-box" 
+               style="display:none; position:absolute; top:70px; left:0; right:0; background:white;
+                      border:1px solid #ccc; border-radius:6px; max-height:200px; overflow-y:auto; z-index:2000;">
+          </div>
+        </div>
+
+        <!-- AÇÕES DE LOCALIZAÇÃO -->
+        <div class="full row-actions">
+          <button type="button" id="btnGeocode" class="btn-ghost">Gerar coordenadas automaticamente</button>
+          <button type="button" id="btnUseMyLocation" class="btn-ghost">Usar minha localização</button>
+          <div class="helper small-muted">ou preencha manualmente abaixo</div>
+        </div>
+
+        <!-- COORDENADAS -->
+        <div class="full coord-row">
+          <div>
+            <label>Latitude</label>
+            <input id="latDisplay" placeholder="Latitude">
+          </div>
+          <div>
+            <label>Longitude</label>
+            <input id="lngDisplay" placeholder="Longitude">
+          </div>
+        </div>
+
+        <input type="hidden" id="lat" name="lat">
+        <input type="hidden" id="lng" name="lng">
+
+        <!-- ESPÉCIE -->
+        <div>
+          <label for="species">Espécie</label>
+          <input id="species" name="species" required>
+        </div>
+
+        <!-- DESCRIÇÃO -->
+        <div class="full">
+          <label for="description">Descrição</label>
+          <textarea id="description" name="description" rows="4" required></textarea>
+        </div>
+
+        <!-- UPLOAD IMAGENS -->
+        <div class="full">
+          <label>Fotos (mudas / antes e depois)</label>
+
+          <label class="file-drop" for="photos">
+            <strong>Arraste e solte imagens aqui</strong>
+            <p class="small-muted">PNG, JPG, JPEG — máximo sugerido 5MB por arquivo</p>
+            <input id="photos" class="file-input" type="file" name="photos" accept="image/*" multiple>
+          </label>
+
+          <div class="helper">Pré-visualização (<span id="previewCount">0</span>)</div>
+          <div id="previewContainer" class="preview-grid"></div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+        <button class="btn" type="submit">Postar</button>
+        <div class="small-muted">Ao postar, sua ação soma pontos no ranking.</div>
+      </div>
+      <p id="locStatus" class="muted"></p>
+    </form>
+  </section>
+</div>
+
+<script>
+/* AUTOCOMPLETE ENDEREÇO   */
+const locationInput = document.getElementById("location");
+const box = document.getElementById("autocomplete");
+
+let abortCtrl = null;
+
+locationInput.addEventListener("input", async () => {
+  const q = locationInput.value.trim();
+
+  if (q.length < 3) {
+    box.style.display = "none";
+    return;
+  }
+
+  if (abortCtrl) abortCtrl.abort();
+  abortCtrl = new AbortController();
+
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&addressdetails=1&limit=5`,
+      { headers: {"User-Agent": "ProjetoReflorestamento/1.0"}, signal: abortCtrl.signal }
+    );
+    const data = await res.json();
+
+    box.innerHTML = "";
+    if (!data.length) { box.style.display = "none"; return; }
+
+    data.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "autocomplete-item";
+      div.textContent = item.display_name;
+
+      div.addEventListener("click", () => {
+        locationInput.value = item.display_name;
+        box.style.display = "none";
+
+        // Preenche coordenadas
+        setCoords(item.lat, item.lon);
+      });
+
+      box.appendChild(div);
+    });
+
+    box.style.display = "block";
+
+  } catch(e) {}
+});
+
+/* Fecha a caixa clicando fora */
+document.addEventListener("click", (e) => {
+  if (!box.contains(e.target) && e.target !== locationInput) {
+    box.style.display = "none";
+  }
+});
+
+/* FUNÇÃO → JOGAR LAT/LNG NOS CAMPOS */
+function setCoords(lat, lng){
+  document.getElementById('lat').value = lat;
+  document.getElementById('lng').value = lng;
+
+  document.getElementById('latDisplay').value = lat;
+  document.getElementById('lngDisplay').value = lng;
+}
+
+/* PERMITIR DIGITAR LAT/LNG */
+document.getElementById('latDisplay').addEventListener('input', e => {
+  document.getElementById("lat").value = e.target.value;
+});
+document.getElementById('lngDisplay').addEventListener('input', e => {
+  document.getElementById("lng").value = e.target.value;
+});
+
+/* GEOCODE AUTOMÁTICO */
+document.getElementById('btnGeocode').addEventListener('click', async () => {
+  const address = locationInput.value.trim();
+  const status = document.getElementById('locStatus');
+
+  if (!address) {
+    status.className='err';
+    status.textContent='Informe um endereço primeiro.';
+    return;
+  }
+
+  status.textContent = "Convertendo endereço...";
+  status.className = "";
+
+  try {
+    const res = await fetch(`/geocode?q=${encodeURIComponent(address)}`);
+    const data = await res.json();
+
+    if (data.lat) {
+      setCoords(data.lat, data.lon);
+      status.textContent = "Coordenadas geradas ✔";
+      status.className = "ok";
+    } else {
+      status.textContent = "Endereço não encontrado.";
+      status.className = "err";
+    }
+  } catch(err){
+    console.log(err);
+    status.textContent = "Erro ao converter endereço.";
+    status.className = "err";
+  }
+});
+
+/* USAR MINHA LOCALIZAÇÃO */
+document.getElementById('btnUseMyLocation').addEventListener('click', () => {
+  const status = document.getElementById('locStatus');
+
+  if (!navigator.geolocation) {
+    status.textContent = "Geolocalização não suportada.";
+    status.className = "err";
+    return;
+  }
+
+  status.textContent = "Obtendo localização...";
+  status.className = "";
+
+  navigator.geolocation.getCurrentPosition((pos) => {
+    setCoords(pos.coords.latitude, pos.coords.longitude);
+    status.textContent = "Localização obtida ✔";
+    status.className = "ok";
+  }, () => {
+    status.textContent = "Permissão negada ou erro.";
+    status.className = "err";
+  });
+});
+
+/* PREVIEW DE FOTOS */
+const photosInput = document.getElementById('photos');
+const previewContainer = document.getElementById('previewContainer');
+const previewCount = document.getElementById('previewCount');
+let filesList = [];
+
+function updatePreview(){
+  previewContainer.innerHTML = '';
+  filesList.forEach(item => {
+    const url = URL.createObjectURL(item.file);
+    const div = document.createElement('div');
+    div.className = 'preview-item';
+    div.innerHTML = `<img src="${url}" alt="preview">
+                     <button type="button" class="preview-remove" data-id="${item.id}">&times;</button>`;
+    previewContainer.appendChild(div);
+  });
+  previewCount.textContent = filesList.length;
+}
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+photosInput.addEventListener('change', (ev) => {
+  const chosen = Array.from(ev.target.files || []);
+  chosen.forEach(f => {
+    const exists = filesList.some(i => i.file.name === f.name && i.file.size === f.size);
+    if (!exists) filesList.push({file: f, id: uid()});
+  });
+  updatePreview();
+
+  try {
+    const dt = new DataTransfer();
+    filesList.forEach(i => dt.items.add(i.file));
+    photosInput.files = dt.files;
+  } catch {}
+});
+
+previewContainer.addEventListener('click', (e) => {
+  if (e.target.matches('.preview-remove')) {
+    const id = e.target.dataset.id;
+    filesList = filesList.filter(i => i.id !== id);
+    updatePreview();
+    try {
+      const dt = new DataTransfer();
+      filesList.forEach(i => dt.items.add(i.file));
+      photosInput.files = dt.files;
+    } catch {}
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Mapa de ações</h2>
+  <div id="map" style="height:520px; width:100%; border-radius:12px; overflow:hidden;"></div>
+</section>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+<script>
+const posts = {{ post_bank_json | tojson | safe }};
+const map = L.map('map').setView([-21.8, -48.1], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+const treeIcon = L.icon({
+  iconUrl: "{{ url_for('static', filename='icons/tree.jpg') }}",
+  iconSize: [36, 36],
+  iconAnchor: [18, 36],
+  popupAnchor: [0, -34]
+});
+
+const markers = L.layerGroup().addTo(map);
+
+posts.forEach(p => {
+  const lat = p.lat;
+  const lng = p.lng;
+
+  if (lat && lng) {
+    const m = L.marker([lat, lng], { icon: treeIcon });
+
+    let html = `<b>${p.user}</b><br>${p.location || ''}<br><small>${p.date || ''} ${p.hour || ''}</small>`;
+
+    if (p.description)
+      html += `<div style="margin-top:6px;">${p.description}</div>`;
+
+    if (p.photos && p.photos.length)
+      html += `<div style="margin-top:8px;"><img src="/static/uploads/${p.photos[0]}" style="width:160px;border-radius:8px;"></div>`;
+
+    m.bindPopup(html);
+    markers.addLayer(m);
+  }
+});
+
+// Ajusta o zoom
+const coords = posts.filter(p => p.lat && p.lng).map(p => [p.lat, p.lng]);
+if (coords.length) map.fitBounds(coords, { padding: [50, 50] });
+</script>
+{% endblock %}

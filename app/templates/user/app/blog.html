@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Blog</h2>
+  <p>Veja o que a comunidade compartilhou.</p>
+
+  {% for post in post_bank %}
+    <article class="post-card">
+      <div class="post-media">
+
+        {% if post.photos and post.photos[0] %}
+          <img src="{{ url_for('static', filename='uploads/' ~ post.photos[0].filename) }}">
+        {% else %}
+          <img src="{{ url_for('static', filename='images/placeholder.jpg') }}">
+        {% endif %}
+
+      </div>
+
+      <div class="post-body">
+        <h3>{{ post.user.username }}</h3>
+        <div class="meta">{{ post.date }} • {{ post.location }}</div>
+        <p>{{ post.description }}</p>
+      </div>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

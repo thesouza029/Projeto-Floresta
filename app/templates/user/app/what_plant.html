@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}O que Plantar - Projeto Reflorestamento{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="form-header">
+    <h1>O que Plantar</h1>
+    <p class="subtitle">Guia rápido sobre espécies nativas recomendadas e espécies invasoras proibidas.</p>
+  </div>
+
+  <section class="card-form">
+
+    <div class="info-block">
+      <h2>Espécies Recomendadas (Nativas)</h2>
+      <p>
+        Estas espécies são ideais para reflorestamento urbano e rural, pois fortalecem a biodiversidade local,
+        atraem fauna, e não oferecem riscos ecológicos.
+      </p>
+
+      <ul class="safe-list">
+        <li><strong>Ipê-amarelo</strong> (Handroanthus albus)</li>
+        <li><strong>Ipê-roxo</strong> (Handroanthus impetiginosus)</li>
+        <li><strong>Aroeira-pimenteira</strong> (Schinus terebinthifolia)</li>
+        <li><strong>Pitanga</strong> (Eugenia uniflora)</li>
+        <li><strong>Jabuticabeira</strong> (Plinia cauliflora)</li>
+        <li><strong>Pau-ferro</strong> (Libidibia ferrea)</li>
+        <li><strong>Manacá-da-serra</strong> (Tibouchina mutabilis)</li>
+        <li><strong>Urucum</strong> (Bixa orellana)</li>
+      </ul>
+    </div>
+
+    <hr class="divider">
+
+    <div class="info-block">
+      <h2>🚫 Espécies Proibidas (Invasoras)</h2>
+      <p>
+        Estas espécies prejudicam o ecossistema, competindo com plantas nativas. Não devem ser plantadas em
+        reflorestamentos urbanos, trilhas, parques ou áreas de preservação.
+      </p>
+      
+      <ul class="danger-list">
+        <li><strong>Leucena</strong> (Leucaena leucocephala)</li>
+        <li><strong>Espinha-de-peixe</strong> (Caesalpinia decapetala)</li>
+        <li><strong>Pinus</strong> (Pinus elliottii / Pinus taeda)</li>
+        <li><strong>Uva-do-japão</strong> (Hovenia dulcis)</li>
+        <li><strong>Mamona</strong> (Ricinus communis)</li>
+        <li><strong>Cinzeiro</strong> (Ligustrum lucidum)</li>
+        <li><strong>Eucalipto</strong> (Eucalyptus spp.) — invasor em ambientes nativos</li>
+      </ul>
+    </div>
+
+    <hr class="divider">
+
+    <div class="info-block">
+      <h2>Dicas rápidas</h2>
+      <ul class="safe-list">
+        <li>Prefira sempre espécies nativas da sua região.</li>
+        <li>Evite plantas de crescimento muito rápido – elas costumam ser invasoras.</li>
+        <li>Pesquise sempre o nome científico.</li>
+        <li>Se tiver dúvidas, pergunte a biólogos, ONGs ou universidades locais.</li>
+      </ul>
+    </div>
+
+  </section>
+</div>
+
+<style>
+  .info-block h2 {
+    margin-top: 0;
+  }
+  .safe-list li {
+    padding: 6px 0;
+  }
+  .danger-list li {
+    padding: 6px 0;
+    color: #b30000;
+    font-weight: 600;
+  }
+  .divider {
+    margin: 28px 0;
+    border: none;
+    border-top: 1px solid #ddd;
+  }
+  .subtitle {
+    color: #666;
+    margin-top: 4px;
+  }
+</style>
+
+{% endblock %}

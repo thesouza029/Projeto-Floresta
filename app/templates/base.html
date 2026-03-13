@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}Projeto Reflorestamento{% endblock %}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/blog.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/add_post.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" class="logo">
+        <div class="brand-text"><strong>Projeto Reflorestamento</strong></div>
+      </div>
+
+      <nav class="main-nav">
+
+        {# HOME dinâmico — muda conforme login #}
+        {% if session.get('user') %}
+          <a href="{{ url_for('app.app_home') }}">Home</a>
+        {% else %}
+          <a href="{{ url_for('main.home') }}">Home</a>
+        {% endif %}
+
+        <a href="{{ url_for('app.blog') }}">Blog</a>
+        <a href="{{ url_for('app.ranking') }}">Ranking</a>
+        <a href="{{ url_for('app.map_view') }}">Mapa</a>
+
+        {% if session.get('user') %}
+          <a href="{{ url_for('app.add_post') }}">Postar</a>
+          <a class="btn-ghost" href="{{ url_for('user.logout') }}">Sair</a>
+        {% else %}
+          <a class="btn" href="{{ url_for('user.register') }}">Registrar</a>
+          <a class="btn-ghost" href="{{ url_for('user.login') }}">Entrar</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Projeto Reflorestamento &copy; 2025</div>
+      <div class="social">
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-facebook"></i></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

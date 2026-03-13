@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Projeto Reflorestamento{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:18px">
+    <div style="display:flex;align-items:center;gap:14px">
+
+      {% if user.photo %}
+        <img src="{{ url_for('static', filename='uploads/' ~ user.photo) }}"
+             alt="Foto de perfil"
+             style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #4caf50">
+      {% else %}
+        <img src="{{ url_for('static', filename='images/user_placeholder.png') }}"
+             alt="Sem foto"
+             style="width:58px;height:58px;border-radius:50%;object-fit:cover;opacity:0.85">
+      {% endif %}
+
+      <div>
+        <h2 style="margin:0">Olá, {{ user.username }}</h2>
+        <div class="small-muted">Pontos: {{ user.points }}</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <a class="btn" href="{{ url_for('app.add_post') }}">Novo post</a>
+      <a class="btn-ghost" href="{{ url_for('user.logout') }}">Sair</a>
+    </div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:18px;">
+  <h3>Últimos posts</h3>
+
+  {% if post_bank %}
+    {% for post in post_bank %}
+      <article class="post-card" style="margin-top:14px;">
+        <div class="post-media" style="flex:0 0 200px;">
+
+          {% if post.photos and post.photos[0] %}
+            <img src="{{ url_for('static', filename='uploads/' ~ post.photos[0].filename) }}"
+                 alt="foto"
+                 style="width:200px;height:130px;object-fit:cover;border-radius:8px">
+          {% else %}
+            <img src="{{ url_for('static', filename='images/placeholder.jpg') }}"
+                 alt="placeholder"
+                 style="width:200px;height:130px;object-fit:cover;border-radius:8px">
+          {% endif %}
+
+        </div>
+
+        <div class="post-body" style="margin-left:16px">
+          <h4 style="margin:0 0 6px 0">{{ post.user.username }}</h4>
+          <div class="meta">{{ post.date }} • {{ post.location }}</div>
+          <p style="margin:8px 0 0 0">
+            {{ post.description[:220] }}{% if post.description|length > 220 %}...{% endif %}
+          </p>
+
+          <div style="margin-top:10px">
+            <a href="{{ url_for('app.blog') }}" class="btn-ghost">Ver no blog</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Nenhum post ainda — seja o primeiro a plantar!</p>
+  {% endif %}
+</section>
+{% endblock %}

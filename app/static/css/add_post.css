@@ -1,0 +1,124 @@
+:root{
+  --green:#2e7d32;
+  --green-2:#4caf50;
+  --accent:#1b5e20;
+  --muted:#6b7280;
+  --bg:#f5f7f9;
+  --card:#ffffff;
+  --radius:12px;
+  --gap:18px;
+  --container:1100px;
+  --shadow: 0 10px 30px rgba(16,24,40,0.06);
+}
+
+/* base */
+*{box-sizing:border-box}
+body{
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:#111827;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:var(--container);margin:0 auto;padding:28px 18px}
+
+/* header pequeno */
+.form-header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:18px;
+}
+.form-header .logo{
+  width:52px;height:52px;border-radius:10px;object-fit:cover;
+  box-shadow:0 8px 20px rgba(16,24,40,0.08);
+  border:4px solid rgba(255,255,255,0.03);
+}
+.form-header h1{
+  font-size:20px;color:var(--accent);margin:0;font-weight:700;
+}
+
+/* card do formulário */
+.card-form{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:22px;
+  box-shadow:var(--shadow);
+  border:1px solid rgba(16,24,40,0.04);
+  max-width:900px;
+  margin:16px auto 120px;
+}
+
+/* grid para inputs: 2 colunas em desktop */
+.form-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:14px 18px;
+  align-items:start;
+}
+.form-grid .full{grid-column:1 / -1}
+
+/* labels e campos */
+label{display:block;font-weight:700;margin-bottom:6px;color:#16321b}
+input[type="text"], input[type="email"], input[type="date"], input[type="time"], textarea {
+  width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e6e9ee;background:#fff;font-size:15px;
+  transition:box-shadow .15s, border-color .15s;
+}
+textarea{min-height:120px;resize:vertical}
+input:focus, textarea:focus {outline:none;box-shadow:0 6px 18px rgba(46,125,50,0.08);border-color:var(--green-2)}
+
+/* botões */
+.row-actions{display:flex;gap:12px;align-items:center}
+.btn{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+.btn-ghost{background:transparent;border:1px solid #e6e9ee;padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+.small-muted{font-size:13px;color:var(--muted)}
+
+/* lat/lng small inputs */
+.coord-row{display:flex;gap:12px}
+.coord-row input{flex:1;background:#fbfdfe;border:1px solid #e9f3ea}
+
+/* estado/feedback */
+#locStatus{font-weight:700;margin-top:8px}
+#locStatus.ok{color:var(--green-2)}
+#locStatus.err{color:#c53030}
+
+/* input de arquivos customizado */
+.file-drop{
+  border:2px dashed rgba(46,125,50,0.12);
+  padding:14px;border-radius:12px;background:#fcfff8;
+  display:flex;flex-direction:column;gap:10px;align-items:flex-start;
+  justify-content:center;cursor:pointer;
+}
+.file-drop p{margin:0;color:var(--muted)}
+.file-input{display:none}
+
+/* galeria de preview */
+.preview-grid{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.preview-item{
+  position:relative;
+  width:130px;height:98px;border-radius:8px;overflow:hidden;border:1px solid #eef3ec;background:#fff;
+  box-shadow:0 6px 18px rgba(16,24,40,0.04);
+}
+.preview-item img{width:100%;height:100%;object-fit:cover;display:block}
+.preview-remove{
+  position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.45);color:white;border:none;border-radius:6px;padding:4px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.preview-count{font-size:12px;color:var(--muted);margin-left:6px}
+
+/* helper text */
+.helper{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* responsividade */
+@media (max-width:900px){
+  .form-grid{grid-template-columns:1fr; }
+  .preview-item{width:48%;height:110px}
+}
+
+/* acessibilidade e foco */
+button:focus, a:focus, input:focus, textarea:focus {outline:3px solid rgba(46,125,50,0.12);outline-offset:2px}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Home - Projeto Reflorestamento{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-left">
+    <h1>Projeto Reflorestamento</h1>
+    <p>Um grupo de estudantes que usa tecnologia e ação comunitária para reflorestar áreas afetadas.</p>
+    <a class="btn" href="{{ url_for('app.app_home') }}">Participar</a>
+  </div>
+  <div class="hero-right">
+    <img src="{{ url_for('static', filename='images/seedling.jpg') }}" alt="seedling">
+  </div>
+</section>
+
+<section class="cards">
+  <article class="card">
+    <h3>Por que participar?</h3>
+    <p>Ajude a recuperar ambientes, ganhe pontos e troféus, e compartilhe sua experiência.</p>
+    <a href="{{ url_for('app.blog') }}" class="btn-ghost">Ver mais</a>
+  </article>
+
+  <article class="card">
+    <h3>Árvores permitidas</h3>
+    <p>Guia rápido do que plantar e o que evitar (espécies invasoras).</p>
+    <a href="{{ url_for('app.what_plant') }}" class="btn-ghost">Ver mais</a>
+  </article>
+
+  <article class="card">
+    <h3>Postagens em destaque</h3>
+
+    <div class="grid-preview">
+        {% for p in post_bank[:3] %}
+        <figure class="preview">
+
+        {% if p.photos and p.photos[0] %}
+        <img 
+            src="{{ url_for('static', filename='uploads/' ~ p.photos[0].filename) }}"
+            alt="foto da postagem"
+        >
+        {% else %}
+        <img 
+            src="{{ url_for('static', filename='images/placeholder.jpg') }}"
+            alt="sem imagem"
+        >
+        {% endif %}
+
+        <figcaption>
+            {{ p.description[:40] }}{% if p.description|length > 40 %}...{% endif %}
+        </figcaption>
+
+        <a href="{{ url_for('app.blog') }}">Ver postagem</a>
+
+        </figure>
+        {% endfor %}
+    </div>
+  </article>
+
+
+</section>
+{% endblock %}
